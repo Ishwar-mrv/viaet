@@ -7,7 +7,7 @@ export default function HeroSection() {
     <section className="relative overflow-hidden bg-white pb-14 pt-10 sm:pb-20 sm:pt-14">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
+          <p className="text-xs font-semibold text-slate-500">
             VISION IT COMPUTER INSTITUTE — Inter-School Academic Assessment
           </p>
 
@@ -24,7 +24,7 @@ export default function HeroSection() {
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
             <Link
               href="/school-register"
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-7 py-4 text-sm font-bold text-white shadow-md transition-all hover:bg-navy-800 sm:w-auto"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-7 py-4 text-sm font-bold text-white shadow-md transition-colors hover:bg-navy-800 sm:w-auto"
             >
               <School className="h-5 w-5 text-gold-400" />
               <span>Register School (निःशुल्क)</span>
@@ -33,7 +33,7 @@ export default function HeroSection() {
 
             <Link
               href="/student-register"
-              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-navy-900 bg-white px-7 py-4 text-sm font-bold text-navy-950 transition-all hover:bg-slate-50 sm:w-auto"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-navy-900 bg-white px-7 py-4 text-sm font-bold text-navy-950 transition-colors hover:bg-slate-50 sm:w-auto"
             >
               <UserCheck className="h-5 w-5 text-blue-700" />
               <span>Student Registration</span>

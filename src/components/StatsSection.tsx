@@ -38,7 +38,7 @@ export default function StatsSection() {
           return (
             <div
               key={idx}
-              className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-md transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+              className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-md transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg"
             >
               <span className="inline-flex rounded-lg bg-slate-100 p-2.5">
                 <Icon className="h-6 w-6 text-navy-900" />
@@ -48,7 +48,7 @@ export default function StatsSection() {
                 <p className="text-2xl font-extrabold text-navy-950 sm:text-3xl">
                   {item.value}
                 </p>
-                <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-amber-700">
+                <p className="mt-0.5 text-xs font-semibold text-amber-700">
                   {item.label}
                 </p>
                 <p className="mt-2 text-xs text-slate-600 leading-relaxed">

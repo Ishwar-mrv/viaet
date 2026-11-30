@@ -214,7 +214,7 @@ export default function SchoolDashboardPage() {
             {/* Fee Audit & Logout */}
             <div className="flex flex-wrap items-center gap-3">
               <div className="rounded-xl bg-navy-900 border border-slate-800 px-4 py-2.5">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[10px] font-semibold text-slate-400">
                   Verified Students / Fee (₹10 each)
                 </p>
                 <p className="text-base font-extrabold text-amber-400 flex items-center gap-1.5">
@@ -241,7 +241,7 @@ export default function SchoolDashboardPage() {
           <div className="mt-6 flex flex-wrap gap-2 border-t border-slate-800 pt-4">
             <button
               onClick={() => setActiveTab("add")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
                 activeTab === "add"
                   ? "bg-amber-500 text-navy-950 shadow"
                   : "bg-navy-900 text-slate-300 hover:bg-navy-800"
@@ -253,7 +253,7 @@ export default function SchoolDashboardPage() {
 
             <button
               onClick={() => setActiveTab("pending")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
                 activeTab === "pending"
                   ? "bg-amber-500 text-navy-950 shadow"
                   : "bg-navy-900 text-slate-300 hover:bg-navy-800"
@@ -265,7 +265,7 @@ export default function SchoolDashboardPage() {
 
             <button
               onClick={() => setActiveTab("roster")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-colors ${
                 activeTab === "roster"
                   ? "bg-amber-500 text-navy-950 shadow"
                   : "bg-navy-900 text-slate-300 hover:bg-navy-800"

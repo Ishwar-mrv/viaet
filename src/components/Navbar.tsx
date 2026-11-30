@@ -56,11 +56,11 @@ export default function Navbar() {
               <span className="text-base font-extrabold tracking-tight text-navy-950">
                 VI-AET
               </span>
-              <span className="rounded-md bg-navy-950 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-amber-300">
+              <span className="rounded-md bg-navy-950 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                 2027
               </span>
             </div>
-            <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
+            <span className="text-[10px] font-semibold text-slate-500">
               VISION IT COMPUTER INSTITUTE
             </span>
           </div>
@@ -151,7 +151,7 @@ export default function Navbar() {
           {/* School Login */}
           <Link
             href="/school/login"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-navy-950"
+            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-navy-950"
           >
             <LogIn className="h-3.5 w-3.5 text-slate-500" />
             <span>School Login</span>
@@ -160,7 +160,7 @@ export default function Navbar() {
           {/* Register School (Primary CTA) */}
           <Link
             href="/school-register"
-            className="flex items-center gap-1.5 rounded-lg bg-navy-950 px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-navy-800 hover:shadow"
+            className="flex items-center gap-1.5 rounded-lg bg-navy-950 px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-navy-800 hover:shadow"
           >
             <School className="h-3.5 w-3.5 text-gold-400" />
             <span>Register School</span>
@@ -211,7 +211,7 @@ export default function Navbar() {
 
           {/* Student Services Section */}
           <div className="py-4 border-b border-slate-100">
-            <p className="px-1 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="px-1 mb-2 text-xs font-semibold text-slate-400">
               Student Corner
             </p>
             <div className="grid grid-cols-2 gap-2">

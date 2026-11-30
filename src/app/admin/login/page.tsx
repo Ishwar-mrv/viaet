@@ -101,7 +101,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-3.5 text-sm font-extrabold text-white shadow-md transition-all hover:bg-navy-800 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-3.5 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-navy-800 disabled:opacity-60"
           >
             {loading ? "Verifying..." : "Login to Team Console"}
           </button>

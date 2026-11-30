@@ -157,7 +157,7 @@ export default function SchoolRegisterPage() {
       <div className="mx-auto max-w-3xl">
         {/* Header */}
         <div className="mb-8 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold text-navy-900">
             <School className="h-3.5 w-3.5 text-blue-700" />
             Free Institutional Registration
           </span>
@@ -229,7 +229,7 @@ export default function SchoolRegisterPage() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <label
                     htmlFor="mode_offline"
-                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-all ${formData.requested_mode === "Offline"
+                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-colors ${formData.requested_mode === "Offline"
                       ? "border-navy-900 bg-navy-900 text-white"
                       : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
                       }`}
@@ -249,7 +249,7 @@ export default function SchoolRegisterPage() {
 
                   <label
                     htmlFor="mode_online"
-                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-all ${formData.requested_mode === "Online"
+                    className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-colors ${formData.requested_mode === "Online"
                       ? "border-navy-900 bg-navy-900 text-white"
                       : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100"
                       }`}
@@ -450,7 +450,7 @@ export default function SchoolRegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-4 text-base font-extrabold text-white shadow-lg transition-all hover:bg-navy-800 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-4 text-base font-extrabold text-white shadow-lg transition-colors hover:bg-navy-800 disabled:opacity-60"
             >
               {loading ? "Submitting Registration..." : "Submit School Registration"}
             </button>

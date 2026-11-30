@@ -523,7 +523,7 @@ export default function LiveExamPage() {
             </div>
 
             <div>
-              <span className="inline-block rounded-full bg-red-100 px-3 py-0.5 text-[11px] font-extrabold text-red-800 uppercase">
+              <span className="inline-block rounded-full bg-red-100 px-3 py-0.5 text-xs font-bold text-red-800">
                 Security Violation
               </span>
               <h2 className="mt-2 text-2xl font-extrabold text-red-700">
@@ -676,7 +676,7 @@ export default function LiveExamPage() {
                   return (
                     <label
                       key={opt.key}
-                      className={`flex cursor-pointer items-center gap-3.5 rounded-xl border-2 p-4 transition-all ${selected
+                      className={`flex cursor-pointer items-center gap-3.5 rounded-xl border-2 p-4 transition-colors ${selected
                         ? "border-navy-900 bg-blue-50/70 shadow-sm"
                         : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
                         }`}
@@ -799,7 +799,7 @@ export default function LiveExamPage() {
                       key={q.id}
                       type="button"
                       onClick={() => setCurrentIdx(idx)}
-                      className={`h-10 rounded-lg border text-xs font-extrabold transition-all ${btnClass} ${isCurrent ? "ring-2 ring-navy-900 ring-offset-2" : ""
+                      className={`h-10 rounded-lg border text-xs font-extrabold transition-colors ${btnClass} ${isCurrent ? "ring-2 ring-navy-900 ring-offset-2" : ""
                         }`}
                     >
                       {idx + 1}

@@ -72,7 +72,7 @@ export default function DatesAndFeeSection() {
                 <div>
                   <span className="text-4xl font-extrabold text-navy-950">₹10</span>
                   <span className="ml-2 text-sm font-bold text-slate-500">/ Student</span>
-                  <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  <p className="mt-0.5 text-xs font-semibold text-emerald-700">
                     Exam Fee: ₹10 / Student (Payable at School Campus)
                   </p>
                 </div>

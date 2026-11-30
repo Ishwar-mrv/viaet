@@ -59,7 +59,7 @@ export default function AwardsSection() {
 
         {/* School Honors */}
         <div className="mt-10">
-          <h3 className="mb-5 text-xs font-extrabold uppercase tracking-wider text-navy-900">
+          <h3 className="mb-5 text-sm font-bold text-navy-900">
             Institutional Honors (विद्यालय एवं संस्था सम्मान)
           </h3>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -68,7 +68,7 @@ export default function AwardsSection() {
               return (
                 <div
                   key={idx}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 shadow-sm transition-all hover:border-amber-300 hover:bg-white hover:shadow-md"
+                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 shadow-sm transition-colors hover:border-amber-300 hover:bg-white hover:shadow-md"
                 >
                   <div className={`inline-flex rounded-xl border p-3 ${item.color}`}>
                     <Icon className="h-6 w-6" />
@@ -84,7 +84,7 @@ export default function AwardsSection() {
 
         {/* Student Honors */}
         <div className="mt-10 rounded-2xl border border-slate-200 bg-navy-950 p-6 text-white shadow-lg sm:p-8">
-          <h3 className="mb-6 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+          <h3 className="mb-6 text-sm font-bold text-amber-300">
             Student Honors &amp; Medals (विद्यार्थी पुरस्कार)
           </h3>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

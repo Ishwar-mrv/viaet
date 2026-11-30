@@ -76,7 +76,7 @@ export default function SchoolLoginPage() {
                 value={schoolCode}
                 onChange={(e) => setSchoolCode(e.target.value.toUpperCase())}
                 placeholder="e.g. VIAET101"
-                className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-3 text-sm font-bold uppercase tracking-wider text-slate-900 focus:border-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-900/20"
+                className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-3 text-sm font-bold uppercase text-slate-900 focus:border-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-900/20"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function SchoolLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-3.5 text-sm font-extrabold text-white shadow-md transition-all hover:bg-navy-800 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-3.5 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-navy-800 disabled:opacity-60"
           >
             <LogIn className="h-4 w-4 text-amber-400" />
             <span>{loading ? "Logging in..." : "Login to School Dashboard"}</span>

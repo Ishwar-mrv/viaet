@@ -80,7 +80,7 @@ export default function PublicResultPage() {
         {/* Lookup Form (Hidden when printing) */}
         <div className="no-print space-y-6">
           <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-900">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-semibold text-amber-900">
               <Award className="h-3.5 w-3.5 text-amber-700" />
               Official Scorecard &amp; Certificate
             </span>

@@ -61,7 +61,7 @@ export default function HowItWorksSection() {
             return (
               <div
                 key={idx}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md"
+                className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
@@ -95,7 +95,7 @@ export default function HowItWorksSection() {
           </div>
           <Link
             href="/school-register"
-            className="shrink-0 flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-navy-950 shadow transition-all hover:bg-amber-400"
+            className="shrink-0 flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-extrabold text-navy-950 shadow transition-colors hover:bg-amber-400"
           >
             <School className="h-4 w-4" />
             Register Now

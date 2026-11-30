@@ -165,7 +165,7 @@ export default function StudentSelfRegisterPage() {
     <div className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
         <div className="mb-8 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-semibold text-navy-900">
             <UserCheck className="h-3.5 w-3.5 text-blue-700" />
             Student Self-Registration
           </span>
@@ -324,7 +324,7 @@ export default function StudentSelfRegisterPage() {
           <button
             type="submit"
             disabled={submitting || schools.length === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-4 text-sm font-extrabold text-white shadow-lg transition-all hover:bg-navy-800 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-6 py-4 text-sm font-extrabold text-white shadow-lg transition-colors hover:bg-navy-800 disabled:opacity-60"
           >
             {submitting ? "Submitting..." : "Submit Student Registration"}
           </button>

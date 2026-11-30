@@ -3,7 +3,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, AlertCircle, Award, ArrowLeft, Search } from "lucide-react";
+import { ShieldCheck, AlertCircle, Award, ArrowLeft, Search, CheckCircle2 } from "lucide-react";
 
 interface VerifiedCert {
   roll_number: string;
@@ -60,7 +60,7 @@ function VerifyContent() {
     <div className="min-h-[80vh] bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-xl space-y-6">
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold text-emerald-900">
             <ShieldCheck className="h-4 w-4 text-emerald-700" />
             Official QR Certificate Verification
           </span>
@@ -108,8 +108,9 @@ function VerifyContent() {
                 <ShieldCheck className="h-7 w-7" />
               </div>
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
-                  ✅ Verified Official Certificate
+                <p className="text-xs font-bold text-emerald-700 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Verified Official Certificate</span>
                 </p>
                 <h2 className="text-lg font-extrabold text-navy-950">
                   {cert.student_name}

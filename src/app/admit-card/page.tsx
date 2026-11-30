@@ -44,7 +44,7 @@ export default function PublicAdmitCardPage() {
         {/* Lookup Form (Hidden when printing) */}
         <div className="no-print space-y-6">
           <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy-900">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3.5 py-1 text-xs font-semibold text-navy-900">
               <FileText className="h-3.5 w-3.5 text-blue-700" />
               Hall Ticket Portal
             </span>

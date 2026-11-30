@@ -797,7 +797,7 @@ export default function SyllabusSection() {
                 key={wing.key}
                 type="button"
                 onClick={() => setActiveWing(wing.key)}
-                className={`flex flex-col items-center justify-center rounded-xl border px-3.5 py-3 sm:px-5 sm:py-3.5 text-center transition-all ${
+                className={`flex flex-col items-center justify-center rounded-xl border px-3.5 py-3 sm:px-5 sm:py-3.5 text-center transition-colors ${
                   isActive
                     ? "border-navy-900 bg-navy-900 text-white shadow-md ring-2 ring-navy-900/10"
                     : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
@@ -850,7 +850,7 @@ export default function SyllabusSection() {
                   return (
                     <div
                       key={idx}
-                      className={`rounded-2xl border transition-all duration-200 bg-white overflow-hidden ${
+                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
                         isOpen
                           ? "border-emerald-400 shadow-md ring-1 ring-emerald-100"
                           : "border-slate-200/90 hover:border-slate-300 shadow-sm"
@@ -882,7 +882,7 @@ export default function SyllabusSection() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">
+                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
@@ -976,7 +976,7 @@ export default function SyllabusSection() {
                   return (
                     <div
                       key={idx}
-                      className={`rounded-2xl border transition-all duration-200 bg-white overflow-hidden ${
+                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
                         isOpen
                           ? "border-blue-400 shadow-md ring-1 ring-blue-100"
                           : "border-slate-200/90 hover:border-slate-300 shadow-sm"
@@ -1008,7 +1008,7 @@ export default function SyllabusSection() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">
+                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
@@ -1097,7 +1097,7 @@ export default function SyllabusSection() {
                   return (
                     <div
                       key={idx}
-                      className={`rounded-2xl border transition-all duration-200 bg-white overflow-hidden ${
+                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
                         isOpen
                           ? "border-blue-300 shadow-md ring-1 ring-blue-100"
                           : "border-slate-200/90 hover:border-slate-300 shadow-sm"
@@ -1124,7 +1124,7 @@ export default function SyllabusSection() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">
+                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
@@ -1191,7 +1191,7 @@ export default function SyllabusSection() {
                   return (
                     <div
                       key={idx}
-                      className={`rounded-2xl border transition-all duration-200 bg-white overflow-hidden ${
+                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
                         isOpen
                           ? "border-blue-300 shadow-md ring-1 ring-blue-100"
                           : "border-slate-200/90 hover:border-slate-300 shadow-sm"
@@ -1218,7 +1218,7 @@ export default function SyllabusSection() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">
+                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
@@ -1279,7 +1279,7 @@ export default function SyllabusSection() {
               <div className="mb-8 rounded-2xl border border-blue-200 bg-blue-50/50 p-5 sm:p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <Layers className="h-4 w-4 text-blue-700" />
-                  <h4 className="text-sm font-extrabold uppercase tracking-wider text-navy-950">
+                  <h4 className="text-sm font-bold text-navy-950">
                     Part A: Common Compulsory Section (सभी Streams के लिए अनिवार्य)
                   </h4>
                 </div>
@@ -1291,7 +1291,7 @@ export default function SyllabusSection() {
                     return (
                       <div
                         key={idx}
-                        className={`rounded-xl border transition-all duration-200 bg-white overflow-hidden ${
+                        className={`rounded-xl border transition-colors duration-200 bg-white overflow-hidden ${
                           isOpen ? "border-blue-300 shadow-sm" : "border-blue-100"
                         }`}
                       >
@@ -1335,7 +1335,7 @@ export default function SyllabusSection() {
               </div>
 
               {/* Core Stream Section Trees */}
-              <h4 className="text-sm font-extrabold uppercase tracking-wider text-navy-950 mb-4">
+              <h4 className="text-sm font-bold text-navy-950 mb-4">
                 Part B: Core Stream Section (Choose Any One Stream)
               </h4>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -1347,7 +1347,7 @@ export default function SyllabusSection() {
                   return (
                     <div
                       key={idx}
-                      className={`rounded-2xl border transition-all duration-200 bg-white overflow-hidden ${
+                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
                         isOpen
                           ? "border-amber-400 shadow-md ring-1 ring-amber-100"
                           : "border-slate-200/90 hover:border-slate-300 shadow-sm"
@@ -1370,7 +1370,7 @@ export default function SyllabusSection() {
                         </div>
 
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">
+                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div

@@ -33,7 +33,7 @@ export default function Footer() {
                     2027
                   </span>
                 </div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[10px] font-semibold text-slate-400">
                   VISION IT COMPUTER INSTITUTE
                 </p>
               </div>
@@ -45,7 +45,7 @@ export default function Footer() {
 
           {/* Column 2: Online Portals */}
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="mb-4 text-xs font-bold text-white">
               Online Portals
             </h3>
             <ul className="space-y-2 text-xs">
@@ -102,7 +102,7 @@ export default function Footer() {
 
           {/* Column 3: Examination Links */}
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="mb-4 text-xs font-bold text-white">
               Examination
             </h3>
             <ul className="space-y-2 text-xs">
@@ -152,7 +152,7 @@ export default function Footer() {
 
           {/* Column 4: Contact & Helpdesk */}
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-white">
+            <h3 className="mb-4 text-xs font-bold text-white">
               Contact &amp; Helpline
             </h3>
             <ul className="space-y-2.5 text-xs">
