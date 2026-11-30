@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /school/dashboard/
+Disallow: /school/admit-cards/
+Disallow: /api/
+Disallow: /live-exam/
+
+Sitemap: https://viaet.visionitinstitute.in/sitemap.xml
