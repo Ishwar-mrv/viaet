@@ -13,6 +13,7 @@ import {
   Award,
   ChevronDown,
   Monitor,
+  BookOpen,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -24,7 +25,7 @@ export default function Navbar() {
     { name: "Home", href: "/" },
     { name: "About", href: "/#about" },
     { name: "Dates", href: "/#dates" },
-    { name: "Syllabus", href: "/#syllabus" },
+    { name: "Syllabus", href: "/syllabus" },
     { name: "Awards", href: "/#awards" },
     { name: "Contact", href: "/#contact" },
   ];
@@ -140,6 +141,15 @@ export default function Navbar() {
                     <Monitor className="h-4 w-4 text-slate-400" />
                     <span>Online Exam CBT</span>
                   </Link>
+
+                  <Link
+                    href="/syllabus"
+                    onClick={() => setStudentDropdownOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-navy-950 border-t border-slate-100 mt-1 pt-2"
+                  >
+                    <BookOpen className="h-4 w-4 text-blue-600" />
+                    <span>Class 5th–12th Syllabus</span>
+                  </Link>
                 </div>
               </div>
             )}
@@ -249,6 +259,15 @@ export default function Navbar() {
               >
                 <Monitor className="h-4 w-4 text-slate-500" />
                 Online CBT
+              </Link>
+
+              <Link
+                href="/syllabus"
+                onClick={() => setMobileMenuOpen(false)}
+                className="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-xs font-semibold text-blue-900 hover:bg-blue-100"
+              >
+                <BookOpen className="h-4 w-4 text-blue-700" />
+                <span>Class 5th–12th Complete Syllabus</span>
               </Link>
             </div>
           </div>

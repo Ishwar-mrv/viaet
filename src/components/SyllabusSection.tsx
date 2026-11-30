@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Languages,
   Calculator,
@@ -13,6 +14,10 @@ import {
   Sparkles,
   ChevronDown,
   BookOpen,
+  Printer,
+  ExternalLink,
+  School,
+  UserCheck,
 } from "lucide-react";
 
 type WingKey = "class5" | "class6" | "junior" | "secondary" | "senior";
@@ -34,7 +39,7 @@ interface SubjectTreeCard {
   branches?: TreeBranch[];
 }
 
-export default function SyllabusSection() {
+export default function SyllabusSection({ standalone = false }: { standalone?: boolean }) {
   const [activeWing, setActiveWing] = useState<WingKey>("class5");
 
   // Track accordion expand/collapse state for each card
@@ -752,25 +757,66 @@ export default function SyllabusSection() {
   };
 
   return (
-    <section id="syllabus" className="bg-white py-16 sm:py-24 border-t border-slate-200">
+    <section
+      id="syllabus"
+      className={`${standalone ? "py-10 sm:py-14 bg-slate-50 min-h-dvh" : "bg-white py-16 sm:py-24 border-t border-slate-200"}`}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {standalone && (
+          <nav className="mb-6 flex items-center gap-2 text-xs text-slate-500 no-print">
+            <Link href="/" className="hover:text-navy-950 transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <span className="font-semibold text-navy-950">Examination Syllabus</span>
+          </nav>
+        )}
+
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-navy-900 mb-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-navy-900 mb-2">
               <Sparkles className="h-3.5 w-3.5 text-blue-700" />
               <span>Chhattisgarh Board (SCERT) Curriculum</span>
             </div>
-            <h2 className="text-3xl font-extrabold tracking-tight text-navy-950 sm:text-4xl">
-              Examination Syllabus
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Class 5th – 12th · Hindi &amp; English Bilingual Paper · 50 MCQs · 60 Minutes
-            </p>
+            {standalone ? (
+              <h1 className="text-3xl font-extrabold tracking-tight text-navy-950 sm:text-5xl">
+                VI-AET 2027: Examination Syllabus
+              </h1>
+            ) : (
+              <h2 className="text-3xl font-extrabold tracking-tight text-navy-950 sm:text-4xl">
+                Examination Syllabus
+              </h2>
+            )}
+            <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-600">
+              <span className="font-semibold text-navy-950">Class 5th to 12th</span>
+              <span className="text-slate-300">/</span>
+              <span>Hindi &amp; English Bilingual Paper</span>
+              <span className="text-slate-300">/</span>
+              <span>50 MCQs (60 Min)</span>
+            </div>
           </div>
 
-          {/* Expand / Collapse All Buttons */}
-          <div className="flex items-center gap-2 self-start md:self-auto">
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto no-print">
+            {standalone ? (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+              >
+                <Printer className="h-3.5 w-3.5 text-slate-500" />
+                <span>Print / PDF</span>
+              </button>
+            ) : (
+              <Link
+                href="/syllabus"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+              >
+                <span>Full Page View</span>
+                <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => handleExpandAll(true)}
@@ -886,7 +932,7 @@ export default function SyllabusSection() {
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-200 ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
                               isOpen ? "rotate-180 bg-emerald-50 text-emerald-700" : ""
                             }`}
                           >
@@ -1012,7 +1058,7 @@ export default function SyllabusSection() {
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-200 ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
                               isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
                             }`}
                           >
@@ -1128,7 +1174,7 @@ export default function SyllabusSection() {
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-200 ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
                               isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
                             }`}
                           >
@@ -1222,7 +1268,7 @@ export default function SyllabusSection() {
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-200 ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
                               isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
                             }`}
                           >
@@ -1305,7 +1351,7 @@ export default function SyllabusSection() {
                             <p className="text-[11px] text-slate-500">{card.subject_hi}</p>
                           </div>
                           <div
-                            className={`flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-slate-500 transition-transform duration-200 shrink-0 ${
+                            className={`flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-slate-500 motion-safe:transition-transform duration-200 shrink-0 ${
                               isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
                             }`}
                           >
@@ -1374,7 +1420,7 @@ export default function SyllabusSection() {
                             {isOpen ? "Close" : "Open"}
                           </span>
                           <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-transform duration-200 ${
+                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
                               isOpen ? "rotate-180 bg-amber-50 text-amber-700" : ""
                             }`}
                           >
@@ -1408,6 +1454,36 @@ export default function SyllabusSection() {
             </div>
           )}
         </div>
+        {standalone && (
+          <div className="mt-14 rounded-2xl bg-navy-950 p-6 text-white sm:p-8 no-print">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-lg font-bold sm:text-xl">
+                  Register for VI-AET 2027
+                </h3>
+                <p className="mt-1 text-xs text-slate-400">
+                  Nishulk Sansthanik Panjikaran (School Registration) evam Student Self-Registration open hai.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/school-register"
+                  className="flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-navy-950 transition-colors hover:bg-amber-400"
+                >
+                  <School className="h-4 w-4" />
+                  <span>Register School</span>
+                </Link>
+                <Link
+                  href="/student-register"
+                  className="flex items-center gap-2 rounded-xl border border-slate-700 bg-navy-900 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-navy-800"
+                >
+                  <UserCheck className="h-4 w-4 text-blue-400" />
+                  <span>Student Registration</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

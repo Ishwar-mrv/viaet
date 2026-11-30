@@ -50,9 +50,11 @@ body {
     background: var(--print-bg) !important;
     color: var(--print-fg) !important;
   }
+
   .no-print {
     display: none !important;
   }
+
   .print-only {
     display: block !important;
   }

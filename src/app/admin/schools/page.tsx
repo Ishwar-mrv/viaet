@@ -257,11 +257,10 @@ export default function AdminSchoolsPage() {
                                 [school.id]: mode,
                               }))
                             }
-                            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors ${
-                              selectedModes[school.id] === mode
-                                ? "bg-navy-900 text-white border-navy-900"
-                                : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
-                            }`}
+                            className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold border transition-colors ${selectedModes[school.id] === mode
+                              ? "bg-navy-900 text-white border-navy-900"
+                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                              }`}
                           >
                             {mode === "Online" ? (
                               <Monitor className="h-3.5 w-3.5" />
@@ -316,11 +315,10 @@ export default function AdminSchoolsPage() {
                         {school.school_code}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                          school.approved_mode === "Online"
-                            ? "bg-blue-100 text-blue-900"
-                            : "bg-slate-100 text-slate-800"
-                        }`}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${school.approved_mode === "Online"
+                          ? "bg-blue-100 text-blue-900"
+                          : "bg-slate-100 text-slate-800"
+                          }`}
                       >
                         Mode: {school.approved_mode}
                       </span>

@@ -221,8 +221,8 @@ export default function AdminRollNumbersPage() {
                   {sch.pending_count === 0
                     ? "All Roll Numbers Released"
                     : releasingId === sch.id
-                    ? "Releasing..."
-                    : `Release ${sch.pending_count} Roll Numbers`}
+                      ? "Releasing..."
+                      : `Release ${sch.pending_count} Roll Numbers`}
                 </button>
               </div>
             ))}

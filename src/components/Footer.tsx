@@ -116,7 +116,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/#syllabus"
+                  href="/syllabus"
                   className="text-slate-400 transition-colors hover:text-white"
                 >
                   Class 5th–12th Syllabus
