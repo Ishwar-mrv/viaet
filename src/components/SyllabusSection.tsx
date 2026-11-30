@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
   Languages,
@@ -11,13 +11,15 @@ import {
   TrendingUp,
   Landmark,
   Layers,
-  Sparkles,
   ChevronDown,
   BookOpen,
   Printer,
   ExternalLink,
   School,
   UserCheck,
+  Search,
+  X,
+  Filter,
 } from "lucide-react";
 
 type WingKey = "class5" | "class6" | "junior" | "secondary" | "senior";
@@ -41,13 +43,13 @@ interface SubjectTreeCard {
 
 export default function SyllabusSection({ standalone = false }: { standalone?: boolean }) {
   const [activeWing, setActiveWing] = useState<WingKey>("class5");
+  const [selectedSubject, setSelectedSubject] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   // Track accordion expand/collapse state for each card
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({
     "class5-0": true,
-    "class5-1": true,
     "class6-0": true,
-    "class6-1": true,
     "junior-0": true,
     "secondary-0": true,
     "senior-common-0": true,
@@ -61,12 +63,18 @@ export default function SyllabusSection({ standalone = false }: { standalone?: b
     }));
   };
 
-  const wings: { key: WingKey; label: string; classes: string }[] = [
-    { key: "class5", label: "Class 5th (SCERT)", classes: "कक्षा 5वीं संपूर्ण पाठ्यक्रम" },
-    { key: "class6", label: "Class 6th (NEP SCERT)", classes: "कक्षा 6वीं नया पाठ्यक्रम (2026-27)" },
-    { key: "junior", label: "Class 7th – 8th", classes: "Junior Middle Wing" },
-    { key: "secondary", label: "Class 9th – 10th", classes: "Secondary Board Wing" },
-    { key: "senior", label: "Class 11th – 12th", classes: "Senior Secondary (5 Streams)" },
+  const handleWingChange = (wing: WingKey) => {
+    setActiveWing(wing);
+    setSelectedSubject("all");
+    setSearchQuery("");
+  };
+
+  const wings: { key: WingKey; label: string; badge: string; count: string }[] = [
+    { key: "class5", label: "Class 5th", badge: "SCERT CG", count: "5 Subjects" },
+    { key: "class6", label: "Class 6th", badge: "NEP SCERT", count: "7 Subjects" },
+    { key: "junior", label: "Class 7th – 8th", badge: "Junior Wing", count: "5 Subjects" },
+    { key: "secondary", label: "Class 9th – 10th", badge: "Board Wing", count: "6 Subjects" },
+    { key: "senior", label: "Class 11th – 12th", badge: "5 Streams", count: "8 Sections" },
   ];
 
   // 0. Class 5th Official CG SCERT Syllabus (2026-27)
@@ -756,6 +764,261 @@ export default function SyllabusSection({ standalone = false }: { standalone?: b
     });
   };
 
+  // Dynamic available subjects for active class
+  const availableSubjects = useMemo(() => {
+    if (activeWing === "class5") {
+      return [
+        { id: "all", label: "All Subjects", count: `${class5thTree.length}` },
+        ...class5thTree.map((card, i) => ({
+          id: `class5-${i}`,
+          label: card.subject.replace(/^[0-9]+\.\s*/, "").split("(")[0].trim(),
+          count: card.chapters ? `${card.chapters.length} पाठ` : "",
+        })),
+      ];
+    } else if (activeWing === "class6") {
+      return [
+        { id: "all", label: "All Subjects", count: `${class6thTree.length}` },
+        ...class6thTree.map((card, i) => ({
+          id: `class6-${i}`,
+          label: card.subject.replace(/^[0-9]+\.\s*/, "").split("(")[0].trim(),
+          count: card.chapters ? `${card.chapters.length} पाठ` : "",
+        })),
+      ];
+    } else if (activeWing === "junior") {
+      return [
+        { id: "all", label: "All Subjects", count: `${juniorTree.length}` },
+        ...juniorTree.map((card, i) => ({
+          id: `junior-${i}`,
+          label: card.subject.split("(")[0].trim(),
+          count: card.branches ? `${card.branches.length} Units` : "",
+        })),
+      ];
+    } else if (activeWing === "secondary") {
+      return [
+        { id: "all", label: "All Subjects", count: `${secondaryTree.length}` },
+        ...secondaryTree.map((card, i) => ({
+          id: `secondary-${i}`,
+          label: card.subject.split("(")[0].trim(),
+          count: card.branches ? `${card.branches.length} Units` : "",
+        })),
+      ];
+    } else {
+      return [
+        { id: "all", label: "All Subjects & Streams", count: `${seniorCommonTree.length + seniorStreamsTree.length}` },
+        { id: "common", label: "Common Compulsory", count: `${seniorCommonTree.length} Subjects` },
+        ...seniorStreamsTree.map((st, i) => ({
+          id: `senior-stream-${i}`,
+          label: st.title.replace(/^[0-9]+\.\s*/, "").split("(")[0].trim(),
+          count: "Stream",
+        })),
+      ];
+    }
+  }, [activeWing]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const cardMatchesQuery = (card: SubjectTreeCard): boolean => {
+    if (!normalizedQuery) return true;
+    if (card.subject.toLowerCase().includes(normalizedQuery)) return true;
+    if (card.subject_hi.toLowerCase().includes(normalizedQuery)) return true;
+    if (card.badge && card.badge.toLowerCase().includes(normalizedQuery)) return true;
+    if (card.note && card.note.toLowerCase().includes(normalizedQuery)) return true;
+    if (card.chapters && card.chapters.some((ch) => ch.toLowerCase().includes(normalizedQuery))) return true;
+    if (card.branches && card.branches.some((b) => b.title.toLowerCase().includes(normalizedQuery) || b.subtopics.toLowerCase().includes(normalizedQuery))) return true;
+    return false;
+  };
+
+  const renderCard = (
+    card: SubjectTreeCard,
+    itemId: string,
+    categoryBadge?: string
+  ) => {
+    const Icon = card.icon;
+    const isExplicitlyOpen = openItems[itemId] ?? false;
+    const isOpen = isExplicitlyOpen || normalizedQuery !== "" || (selectedSubject !== "all" && selectedSubject === itemId);
+
+    return (
+      <div
+        key={itemId}
+        className={`rounded-xl border bg-white transition-colors overflow-hidden ${
+          isOpen
+            ? "border-slate-300 shadow-sm"
+            : "border-slate-200/90 hover:border-slate-300"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => toggleItem(itemId)}
+          className="w-full text-left p-4 sm:p-4.5 flex items-center justify-between gap-3 focus:outline-none transition-colors hover:bg-slate-50/70"
+          aria-expanded={isOpen}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 border border-slate-200/60">
+              <Icon className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <h4 className="text-sm font-semibold text-navy-950 truncate">
+                  {card.subject}
+                </h4>
+                {categoryBadge && (
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/60">
+                    {categoryBadge}
+                  </span>
+                )}
+                {card.badge && (
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/60">
+                    {card.badge}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs text-slate-500 truncate">
+                {card.subject_hi}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-[11px] font-medium text-slate-400 hidden sm:inline tabular-nums">
+              {card.chapters ? `${card.chapters.length} Chapters` : card.branches ? `${card.branches.length} Units` : ""}
+            </span>
+            <div
+              className={`flex h-7 w-7 items-center justify-center rounded-md bg-slate-100 text-slate-500 motion-safe:transition-transform duration-200 ${
+                isOpen ? "rotate-180 bg-slate-200/80 text-navy-950" : ""
+              }`}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </div>
+          </div>
+        </button>
+
+        {isOpen && (
+          <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/30">
+            {card.note && (
+              <p className="mb-3 text-[11px] text-slate-600 bg-slate-100 p-2.5 rounded-lg border border-slate-200/60 leading-relaxed">
+                {card.note}
+              </p>
+            )}
+
+            {card.chapters && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                {card.chapters
+                  .filter((ch) => !normalizedQuery || ch.toLowerCase().includes(normalizedQuery))
+                  .map((ch, cIdx) => {
+                    const cleanName = ch.replace(/^[0-9]+\.\s*/, "");
+                    return (
+                      <div
+                        key={cIdx}
+                        className="flex items-start gap-2.5 rounded-lg p-2 hover:bg-slate-100/70 transition-colors"
+                      >
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-slate-100 font-mono text-[10px] font-medium text-slate-500 tabular-nums">
+                          {(cIdx + 1).toString().padStart(2, "0")}
+                        </span>
+                        <span className="text-xs text-slate-700 leading-snug font-normal">
+                          {cleanName}
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+
+            {card.branches && (
+              <div className="space-y-3 pt-1">
+                {card.branches
+                  .filter(
+                    (b) =>
+                      !normalizedQuery ||
+                      b.title.toLowerCase().includes(normalizedQuery) ||
+                      b.subtopics.toLowerCase().includes(normalizedQuery)
+                  )
+                  .map((branch, bIdx) => (
+                    <div
+                      key={bIdx}
+                      className="relative pl-3.5 border-l-2 border-slate-200 hover:border-slate-400 transition-colors py-0.5"
+                    >
+                      <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-slate-400 ring-2 ring-white" />
+                      <p className="text-xs font-semibold text-navy-950">
+                        {branch.title}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-slate-600">
+                        {branch.subtopics}
+                      </p>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // Filtered Cards for each section
+  const displayedClass5 = class5thTree
+    .map((card, i) => ({ card, itemId: `class5-${i}` }))
+    .filter(({ card, itemId }) => {
+      if (selectedSubject !== "all" && selectedSubject !== itemId) return false;
+      return cardMatchesQuery(card);
+    });
+
+  const displayedClass6 = class6thTree
+    .map((card, i) => ({ card, itemId: `class6-${i}` }))
+    .filter(({ card, itemId }) => {
+      if (selectedSubject !== "all" && selectedSubject !== itemId) return false;
+      return cardMatchesQuery(card);
+    });
+
+  const displayedJunior = juniorTree
+    .map((card, i) => ({ card, itemId: `junior-${i}` }))
+    .filter(({ card, itemId }) => {
+      if (selectedSubject !== "all" && selectedSubject !== itemId) return false;
+      return cardMatchesQuery(card);
+    });
+
+  const displayedSecondary = secondaryTree
+    .map((card, i) => ({ card, itemId: `secondary-${i}` }))
+    .filter(({ card, itemId }) => {
+      if (selectedSubject !== "all" && selectedSubject !== itemId) return false;
+      return cardMatchesQuery(card);
+    });
+
+  const displayedSeniorCommon = seniorCommonTree
+    .map((card, i) => ({ card, itemId: `senior-common-${i}` }))
+    .filter(({ card }) => {
+      if (selectedSubject !== "all" && selectedSubject !== "common") return false;
+      return cardMatchesQuery(card);
+    });
+
+  const displayedSeniorStreams = seniorStreamsTree
+    .map((st, i) => ({
+      card: {
+        subject: st.title,
+        subject_hi: st.stream_hi,
+        icon: st.icon,
+        accentColor: "",
+        bgLight: "",
+        branches: st.branches,
+        badge: "Stream",
+      } as SubjectTreeCard,
+      itemId: `senior-stream-${i}`,
+    }))
+    .filter(({ card, itemId }) => {
+      if (selectedSubject !== "all" && selectedSubject !== itemId) return false;
+      return cardMatchesQuery(card);
+    });
+
+  const currentCount =
+    activeWing === "class5"
+      ? displayedClass5.length
+      : activeWing === "class6"
+      ? displayedClass6.length
+      : activeWing === "junior"
+      ? displayedJunior.length
+      : activeWing === "secondary"
+      ? displayedSecondary.length
+      : displayedSeniorCommon.length + displayedSeniorStreams.length;
+
   return (
     <section
       id="syllabus"
@@ -775,16 +1038,16 @@ export default function SyllabusSection({ standalone = false }: { standalone?: b
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-navy-900 mb-2">
-              <Sparkles className="h-3.5 w-3.5 text-blue-700" />
-              <span>Chhattisgarh Board (SCERT) Curriculum</span>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 mb-2">
+              <BookOpen className="h-3.5 w-3.5 text-navy-950" />
+              <span>Chhattisgarh Board (SCERT) &amp; CBSE Curriculum</span>
             </div>
             {standalone ? (
-              <h1 className="text-3xl font-extrabold tracking-tight text-navy-950 sm:text-5xl">
+              <h1 className="text-2xl font-bold tracking-tight text-navy-950 sm:text-4xl">
                 VI-AET 2027: Examination Syllabus
               </h1>
             ) : (
-              <h2 className="text-3xl font-extrabold tracking-tight text-navy-950 sm:text-4xl">
+              <h2 className="text-2xl font-bold tracking-tight text-navy-950 sm:text-3xl">
                 Examination Syllabus
               </h2>
             )}
@@ -796,664 +1059,266 @@ export default function SyllabusSection({ standalone = false }: { standalone?: b
               <span>50 MCQs (60 Min)</span>
             </div>
           </div>
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2 self-start md:self-auto no-print">
-            {standalone ? (
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
-              >
-                <Printer className="h-3.5 w-3.5 text-slate-500" />
-                <span>Print / PDF</span>
-              </button>
-            ) : (
-              <Link
-                href="/syllabus"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
-              >
-                <span>Full Page View</span>
-                <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => handleExpandAll(true)}
-              className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors"
-            >
-              Expand All
-            </button>
-            <button
-              type="button"
-              onClick={() => handleExpandAll(false)}
-              className="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 transition-colors"
-            >
-              Collapse All
-            </button>
+        {/* 1. Class Selector (Unslop Segmented Control) */}
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-slate-600">
+              Select Class:
+            </span>
+            <span className="text-xs text-slate-500">
+              {wings.find((w) => w.key === activeWing)?.badge} · {wings.find((w) => w.key === activeWing)?.count}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {wings.map((w) => {
+              const isActive = activeWing === w.key;
+              return (
+                <button
+                  key={w.key}
+                  type="button"
+                  onClick={() => handleWingChange(w.key)}
+                  className={`flex flex-col items-center justify-center rounded-xl p-3 text-center transition-colors ${
+                    isActive
+                      ? "bg-navy-950 text-white shadow-sm ring-1 ring-navy-950"
+                      : "bg-white text-slate-700 border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300"
+                  }`}
+                >
+                  <span className="text-xs sm:text-sm font-semibold">{w.label}</span>
+                  <span
+                    className={`mt-0.5 text-[10px] font-normal ${
+                      isActive ? "text-slate-300" : "text-slate-500"
+                    }`}
+                  >
+                    {w.badge}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Wing Tabs (Mobile-Friendly) */}
-        <div className="mt-8 grid grid-cols-2 sm:flex sm:flex-row justify-center gap-2 sm:gap-2.5">
-          {wings.map((wing) => {
-            const isActive = activeWing === wing.key;
-            return (
+        {/* 2. Search & Controls Bar */}
+        <div className="mt-5 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Quick Search */}
+            <div className="relative flex-1 max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search chapters or topics in this class..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-navy-950 focus:outline-none focus:ring-1 focus:ring-navy-950/20"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                  aria-label="Clear search"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Quick Actions */}
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto no-print">
+              {standalone ? (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+                >
+                  <Printer className="h-3.5 w-3.5 text-slate-500" />
+                  <span>Print / PDF</span>
+                </button>
+              ) : (
+                <Link
+                  href="/syllabus"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+                >
+                  <span>Full Page View</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-slate-500" />
+                </Link>
+              )}
               <button
-                key={wing.key}
                 type="button"
-                onClick={() => setActiveWing(wing.key)}
-                className={`flex flex-col items-center justify-center rounded-xl border px-3.5 py-3 sm:px-5 sm:py-3.5 text-center transition-colors ${
-                  isActive
-                    ? "border-navy-900 bg-navy-900 text-white shadow-md ring-2 ring-navy-900/10"
-                    : "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100"
-                }`}
+                onClick={() => handleExpandAll(true)}
+                className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
               >
-                <span className="text-xs sm:text-sm font-extrabold">{wing.label}</span>
-                <span
-                  className={`mt-0.5 text-[10px] sm:text-xs font-semibold ${
-                    isActive ? "text-amber-300" : "text-slate-500"
+                Expand All
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExpandAll(false)}
+                className="rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors"
+              >
+                Collapse All
+              </button>
+            </div>
+          </div>
+
+          {/* 3. Subject Selector (Dynamic Filter Pills) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 shrink-0 mr-1">
+              <Filter className="h-3 w-3" />
+              <span>Select Subject:</span>
+            </span>
+
+            {availableSubjects.map((s) => {
+              const isSelected = selectedSubject === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSubject(s.id);
+                    if (s.id !== "all") {
+                      setOpenItems((prev) => ({ ...prev, [s.id]: true }));
+                    }
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs whitespace-nowrap transition-colors shrink-0 ${
+                    isSelected
+                      ? "bg-navy-900 text-white font-medium shadow-sm"
+                      : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300"
                   }`}
                 >
-                  {wing.classes}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{s.label}</span>
+                  {s.count && (
+                    <span
+                      className={`text-[10px] tabular-nums ${
+                        isSelected ? "text-slate-300" : "text-slate-400"
+                      }`}
+                    >
+                      ({s.count})
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Tree Syllabus Content Area */}
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8 shadow-sm">
-          {/* CLASS 5TH DEDICATED SCERT SYLLABUS */}
-          {activeWing === "class5" && (
-            <div>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-600 text-white">
-                      <BookOpen className="h-3.5 w-3.5" />
-                    </span>
-                    <h3 className="text-lg sm:text-xl font-extrabold text-navy-950">
-                      छत्तीसगढ़ बोर्ड (SCERT) — कक्षा 5वीं संपूर्ण पाठ्यक्रम (2026-27)
-                    </h3>
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-slate-600">
-                    Click any subject to view all chapters in tree structure (50 MCQs • 60 Minutes)
-                  </p>
-                </div>
-                <span className="rounded-lg bg-emerald-100 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-900">
-                  SCERT Chhattisgarh Official
-                </span>
-              </div>
+        {/* 4. Filter status banner when search or single subject is active */}
+        {(selectedSubject !== "all" || normalizedQuery !== "") && (
+          <div className="mt-4 flex items-center justify-between rounded-lg bg-slate-100 px-3.5 py-2 text-xs text-slate-600">
+            <span>
+              Showing {currentCount} result(s)
+              {selectedSubject !== "all" && ` in ${availableSubjects.find((s) => s.id === selectedSubject)?.label}`}
+              {normalizedQuery && ` matching "${searchQuery}"`}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedSubject("all");
+                setSearchQuery("");
+              }}
+              className="text-xs font-semibold text-blue-700 hover:underline"
+            >
+              Clear Filters
+            </button>
+          </div>
+        )}
 
-              {/* Subject Tree Grid for Class 5th */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {class5thTree.map((card, idx) => {
-                  const Icon = card.icon;
-                  const itemId = `class5-${idx}`;
-                  const isOpen = openItems[itemId] ?? false;
-
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
-                        isOpen
-                          ? "border-emerald-400 shadow-md ring-1 ring-emerald-100"
-                          : "border-slate-200/90 hover:border-slate-300 shadow-sm"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(itemId)}
-                        className="w-full text-left p-4.5 sm:p-5 flex items-center justify-between gap-3 focus:outline-none transition-colors hover:bg-slate-50/70"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`inline-flex rounded-xl border p-2.5 shrink-0 ${card.bgLight}`}>
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div>
-                            <h4 className="text-sm font-extrabold text-navy-950 flex flex-wrap items-center gap-2">
-                              <span>{card.subject}</span>
-                              {card.badge && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/60">
-                                  {card.badge}
-                                </span>
-                              )}
-                            </h4>
-                            <p className="text-xs font-semibold text-slate-500">
-                              {card.subject_hi}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
-                            {isOpen ? "Close" : "Open"}
-                          </span>
-                          <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
-                              isOpen ? "rotate-180 bg-emerald-50 text-emerald-700" : ""
-                            }`}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </div>
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-3 border-t border-slate-100 bg-slate-50/40">
-                          {card.note && (
-                            <p className="mb-3 text-[11px] font-medium text-amber-800 bg-amber-50 p-2.5 rounded-lg border border-amber-200/60 leading-relaxed">
-                              {card.note}
-                            </p>
-                          )}
-                          {card.chapters && (
-                            <div className="space-y-1.5">
-                              {card.chapters.map((ch, cIdx) => (
-                                <div
-                                  key={cIdx}
-                                  className="relative pl-4 border-l-2 border-slate-200 hover:border-emerald-500 transition-colors py-0.5 group"
-                                >
-                                  <div className="absolute -left-[5px] top-2 h-2 w-2 rounded-full bg-emerald-600 ring-2 ring-white group-hover:scale-125 transition-transform" />
-                                  <p className="text-xs font-semibold text-navy-950 leading-snug group-hover:text-emerald-700">
-                                    {ch}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {card.branches && (
-                            <div className="space-y-3">
-                              {card.branches.map((branch, bIdx) => (
-                                <div
-                                  key={bIdx}
-                                  className="relative pl-5 border-l-2 border-slate-200 hover:border-emerald-500 transition-colors"
-                                >
-                                  <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-emerald-600 ring-2 ring-white" />
-                                  <p className="text-xs font-bold text-navy-900">
-                                    {branch.title}
-                                  </p>
-                                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                                    {branch.subtopics}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+        {/* 5. Subject Cards Grid */}
+        <div className="mt-6 space-y-4">
+          {currentCount === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center space-y-3">
+              <p className="text-sm font-semibold text-slate-800">
+                No chapters or subjects matched "{searchQuery}"
+              </p>
+              <p className="text-xs text-slate-500">
+                Try searching a different keyword or reset the filter.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedSubject("all");
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-navy-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-navy-800"
+              >
+                Reset Filter &amp; Search
+              </button>
             </div>
-          )}
-
-          {/* CLASS 6TH DEDICATED NEP SCERT SYLLABUS */}
-          {activeWing === "class6" && (
-            <div>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-600 text-white">
-                      <BookOpen className="h-3.5 w-3.5" />
-                    </span>
-                    <h3 className="text-lg sm:text-xl font-extrabold text-navy-950">
-                      छत्तीसगढ़ बोर्ड (SCERT) — कक्षा 6वीं नया पाठ्यक्रम (2026-27 / NEP आधारित)
-                    </h3>
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-slate-600">
-                    मल्हार, पूर्वी, दीपकम्, गणित प्रकाश, जिज्ञासा, सामाजिक अध्ययन एवं कौशल बोध
-                  </p>
+          ) : (
+            <>
+              {activeWing === "class5" && (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {displayedClass5.map(({ card, itemId }) =>
+                    renderCard(card, itemId)
+                  )}
                 </div>
-                <span className="rounded-lg bg-blue-100 border border-blue-200 px-3 py-1 text-xs font-bold text-blue-900">
-                  NEP 2020 Aligned SCERT
-                </span>
-              </div>
+              )}
 
-              {/* Subject Tree Grid for Class 6th */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {class6thTree.map((card, idx) => {
-                  const Icon = card.icon;
-                  const itemId = `class6-${idx}`;
-                  const isOpen = openItems[itemId] ?? false;
-
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
-                        isOpen
-                          ? "border-blue-400 shadow-md ring-1 ring-blue-100"
-                          : "border-slate-200/90 hover:border-slate-300 shadow-sm"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(itemId)}
-                        className="w-full text-left p-4.5 sm:p-5 flex items-center justify-between gap-3 focus:outline-none transition-colors hover:bg-slate-50/70"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`inline-flex rounded-xl border p-2.5 shrink-0 ${card.bgLight}`}>
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div>
-                            <h4 className="text-sm font-extrabold text-navy-950 flex flex-wrap items-center gap-2">
-                              <span>{card.subject}</span>
-                              {card.badge && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/60">
-                                  {card.badge}
-                                </span>
-                              )}
-                            </h4>
-                            <p className="text-xs font-semibold text-slate-500">
-                              {card.subject_hi}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
-                            {isOpen ? "Close" : "Open"}
-                          </span>
-                          <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
-                              isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
-                            }`}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </div>
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-3 border-t border-slate-100 bg-slate-50/40">
-                          {card.note && (
-                            <p className="mb-3 text-[11px] font-medium text-blue-800 bg-blue-50 p-2.5 rounded-lg border border-blue-200/60 leading-relaxed">
-                              {card.note}
-                            </p>
-                          )}
-                          {card.chapters && (
-                            <div className="space-y-1.5">
-                              {card.chapters.map((ch, cIdx) => (
-                                <div
-                                  key={cIdx}
-                                  className="relative pl-4 border-l-2 border-slate-200 hover:border-blue-500 transition-colors py-0.5 group"
-                                >
-                                  <div className="absolute -left-[5px] top-2 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white group-hover:scale-125 transition-transform" />
-                                  <p className="text-xs font-semibold text-navy-950 leading-snug group-hover:text-blue-700">
-                                    {ch}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {card.branches && (
-                            <div className="space-y-3">
-                              {card.branches.map((branch, bIdx) => (
-                                <div
-                                  key={bIdx}
-                                  className="relative pl-5 border-l-2 border-slate-200 hover:border-blue-500 transition-colors"
-                                >
-                                  <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
-                                  <p className="text-xs font-bold text-navy-900">
-                                    {branch.title}
-                                  </p>
-                                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                                    {branch.subtopics}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* JUNIOR WING TREE (CLASS 7th – 8th) */}
-          {activeWing === "junior" && (
-            <div>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
-                <div>
-                  <h3 className="text-xl font-extrabold text-navy-950">
-                    Group 1: Junior Wing (Class 7th – 8th)
-                  </h3>
-                  <p className="text-xs font-semibold text-slate-600 sm:text-sm">
-                    Click any subject to expand or collapse syllabus topics
-                  </p>
+              {activeWing === "class6" && (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {displayedClass6.map(({ card, itemId }) =>
+                    renderCard(card, itemId)
+                  )}
                 </div>
-                <span className="rounded-lg bg-blue-100 px-3 py-1 text-xs font-bold text-navy-900">
-                  Middle School Foundation
-                </span>
-              </div>
+              )}
 
-              {/* Subject Tree Grid */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {juniorTree.map((card, idx) => {
-                  const Icon = card.icon;
-                  const itemId = `junior-${idx}`;
-                  const isOpen = openItems[itemId] ?? false;
-
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
-                        isOpen
-                          ? "border-blue-300 shadow-md ring-1 ring-blue-100"
-                          : "border-slate-200/90 hover:border-slate-300 shadow-sm"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(itemId)}
-                        className="w-full text-left p-4.5 sm:p-5 flex items-center justify-between gap-3 focus:outline-none transition-colors hover:bg-slate-50/70"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`inline-flex rounded-xl border p-2.5 shrink-0 ${card.bgLight}`}>
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div>
-                            <h4 className="text-sm font-extrabold text-navy-950">
-                              {card.subject}
-                            </h4>
-                            <p className="text-xs font-semibold text-slate-500">
-                              {card.subject_hi}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
-                            {isOpen ? "Close" : "Open"}
-                          </span>
-                          <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
-                              isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
-                            }`}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </div>
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/40">
-                          <div className="space-y-3">
-                            {card.branches?.map((branch, bIdx) => (
-                              <div
-                                key={bIdx}
-                                className="relative pl-5 border-l-2 border-slate-200 hover:border-blue-400 transition-colors"
-                              >
-                                <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
-                                <p className="text-xs font-bold text-navy-900">
-                                  {branch.title}
-                                </p>
-                                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                                  {branch.subtopics}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* SECONDARY WING TREE (CLASS 9th – 10th) */}
-          {activeWing === "secondary" && (
-            <div>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
-                <div>
-                  <h3 className="text-xl font-extrabold text-navy-950">
-                    Group 2: Secondary Wing (Class 9th – 10th)
-                  </h3>
-                  <p className="text-xs font-semibold text-slate-600 sm:text-sm">
-                    Click any subject to expand or collapse syllabus topics
-                  </p>
+              {activeWing === "junior" && (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {displayedJunior.map(({ card, itemId }) =>
+                    renderCard(card, itemId)
+                  )}
                 </div>
-                <span className="rounded-lg bg-blue-100 px-3 py-1 text-xs font-bold text-navy-900">
-                  Board Foundation &amp; Analytical Aptitude
-                </span>
-              </div>
+              )}
 
-              {/* Subject Tree Grid */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {secondaryTree.map((card, idx) => {
-                  const Icon = card.icon;
-                  const itemId = `secondary-${idx}`;
-                  const isOpen = openItems[itemId] ?? false;
-
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
-                        isOpen
-                          ? "border-blue-300 shadow-md ring-1 ring-blue-100"
-                          : "border-slate-200/90 hover:border-slate-300 shadow-sm"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(itemId)}
-                        className="w-full text-left p-4.5 sm:p-5 flex items-center justify-between gap-3 focus:outline-none transition-colors hover:bg-slate-50/70"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className={`inline-flex rounded-xl border p-2.5 shrink-0 ${card.bgLight}`}>
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div>
-                            <h4 className="text-sm font-extrabold text-navy-950">
-                              {card.subject}
-                            </h4>
-                            <p className="text-xs font-semibold text-slate-500">
-                              {card.subject_hi}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
-                            {isOpen ? "Close" : "Open"}
-                          </span>
-                          <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
-                              isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
-                            }`}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </div>
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/40">
-                          <div className="space-y-3">
-                            {card.branches?.map((branch, bIdx) => (
-                              <div
-                                key={bIdx}
-                                className="relative pl-5 border-l-2 border-slate-200 hover:border-blue-400 transition-colors"
-                              >
-                                <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
-                                <p className="text-xs font-bold text-navy-900">
-                                  {branch.title}
-                                </p>
-                                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                                  {branch.subtopics}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* SENIOR SECONDARY WING TREE (CLASS 11th – 12th) */}
-          {activeWing === "senior" && (
-            <div>
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
-                <div>
-                  <h3 className="text-xl font-extrabold text-navy-950">
-                    Group 3: Senior Secondary Wing (Class 11th – 12th)
-                  </h3>
-                  <p className="text-xs font-semibold text-slate-600 sm:text-sm">
-                    Compulsory Language + Aptitude Section &amp; Selected Stream Paper
-                  </p>
+              {activeWing === "secondary" && (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {displayedSecondary.map(({ card, itemId }) =>
+                    renderCard(card, itemId)
+                  )}
                 </div>
-                <span className="rounded-lg bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-                  5 Specialized Streams
-                </span>
-              </div>
+              )}
 
-              {/* Common Section Tree */}
-              <div className="mb-8 rounded-2xl border border-blue-200 bg-blue-50/50 p-5 sm:p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <Layers className="h-4 w-4 text-blue-700" />
-                  <h4 className="text-sm font-bold text-navy-950">
-                    Part A: Common Compulsory Section (सभी Streams के लिए अनिवार्य)
-                  </h4>
-                </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {seniorCommonTree.map((card, idx) => {
-                    const itemId = `senior-common-${idx}`;
-                    const isOpen = openItems[itemId] ?? false;
-
-                    return (
-                      <div
-                        key={idx}
-                        className={`rounded-xl border transition-colors duration-200 bg-white overflow-hidden ${
-                          isOpen ? "border-blue-300 shadow-sm" : "border-blue-100"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleItem(itemId)}
-                          className="w-full text-left p-3.5 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors"
-                        >
-                          <div>
-                            <p className="text-xs font-bold text-navy-900">{card.subject}</p>
-                            <p className="text-[11px] text-slate-500">{card.subject_hi}</p>
-                          </div>
-                          <div
-                            className={`flex h-6 w-6 items-center justify-center rounded-md bg-slate-100 text-slate-500 motion-safe:transition-transform duration-200 shrink-0 ${
-                              isOpen ? "rotate-180 bg-blue-50 text-blue-700" : ""
-                            }`}
-                          >
-                            <ChevronDown className="h-3.5 w-3.5" />
-                          </div>
-                        </button>
-
-                        {isOpen && (
-                          <div className="p-3.5 pt-1 border-t border-slate-100 bg-slate-50/30">
-                            <div className="space-y-2.5">
-                              {card.branches?.map((b, bIdx) => (
-                                <div key={bIdx} className="relative pl-4 border-l-2 border-blue-200">
-                                  <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
-                                  <p className="text-[11px] font-bold text-navy-950">{b.title}</p>
-                                  <p className="mt-0.5 text-[10px] text-slate-600 leading-relaxed">
-                                    {b.subtopics}
-                                  </p>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
+              {activeWing === "senior" && (
+                <div className="space-y-6">
+                  {displayedSeniorCommon.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <Layers className="h-4 w-4 text-blue-700" />
+                        <h3 className="text-sm font-bold text-navy-950">
+                          Part A: Common Compulsory Section (सभी Streams के लिए अनिवार्य)
+                        </h3>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                        {displayedSeniorCommon.map(({ card, itemId }) =>
+                          renderCard(card, itemId, "Compulsory")
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Core Stream Section Trees */}
-              <h4 className="text-sm font-bold text-navy-950 mb-4">
-                Part B: Core Stream Section (Choose Any One Stream)
-              </h4>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {seniorStreamsTree.map((st, idx) => {
-                  const Icon = st.icon;
-                  const itemId = `senior-stream-${idx}`;
-                  const isOpen = openItems[itemId] ?? false;
-
-                  return (
-                    <div
-                      key={idx}
-                      className={`rounded-2xl border transition-colors duration-200 bg-white overflow-hidden ${
-                        isOpen
-                          ? "border-amber-400 shadow-md ring-1 ring-amber-100"
-                          : "border-slate-200/90 hover:border-slate-300 shadow-sm"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleItem(itemId)}
-                        className="w-full text-left p-4.5 sm:p-5 flex items-center justify-between gap-3 focus:outline-none transition-colors hover:bg-slate-50/70"
-                        aria-expanded={isOpen}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div>
-                            <h5 className="text-sm font-extrabold text-navy-950">{st.title}</h5>
-                            <p className="text-xs font-semibold text-slate-500">{st.stream_hi}</p>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[10px] font-semibold text-slate-400 hidden sm:inline">
-                            {isOpen ? "Close" : "Open"}
-                          </span>
-                          <div
-                            className={`flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600 motion-safe:transition-transform duration-200 ${
-                              isOpen ? "rotate-180 bg-amber-50 text-amber-700" : ""
-                            }`}
-                          >
-                            <ChevronDown className="h-4 w-4" />
-                          </div>
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-amber-50/20">
-                          <div className="space-y-3">
-                            {st.branches.map((b, bIdx) => (
-                              <div
-                                key={bIdx}
-                                className="relative pl-5 border-l-2 border-amber-200 hover:border-amber-500 transition-colors"
-                              >
-                                <div className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-amber-600 ring-2 ring-white" />
-                                <p className="text-xs font-bold text-navy-900">{b.title}</p>
-                                <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                                  {b.subtopics}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
                     </div>
-                  );
-                })}
-              </div>
-            </div>
+                  )}
+
+                  {displayedSeniorStreams.length > 0 && (
+                    <div>
+                      <div className="flex items-center gap-2 mb-3">
+                        <BookOpen className="h-4 w-4 text-amber-700" />
+                        <h3 className="text-sm font-bold text-navy-950">
+                          Part B: Core Stream Section (Choose Any One Stream)
+                        </h3>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {displayedSeniorStreams.map(({ card, itemId }) =>
+                          renderCard(card, itemId, "Stream")
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
+
+        {/* 6. Dedicated Page Bottom Action (Unslop Calm Card) */}
         {standalone && (
           <div className="mt-14 rounded-2xl bg-navy-950 p-6 text-white sm:p-8 no-print">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
