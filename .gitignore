@@ -22,8 +22,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env*.local
+# local env files & API keys
+.env*
 
 # vercel
 .vercel
@@ -35,6 +35,5 @@ yarn-error.log*
 src/app/api/
 .data/
 
-# Documentation & Markdown files (allow only public README.md)
+# Documentation & Markdown files
 *.md
-!README.md
